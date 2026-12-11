@@ -1,0 +1,66 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net48;net10.0-windows</TargetFrameworks>
+    <ProjectGuid>{899171A5-9935-4700-95C8-BA2A40E19302}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <RootNamespace>GenerallyPositive.PDF</RootNamespace>
+    <AssemblyName>GPAL.PDF</AssemblyName>
+    <Deterministic>true</Deterministic>
+    <!-- AssemblyInfo.cs holds the version and the rest; the SDK must not write them a second time -->
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+  </PropertyGroup>
+
+  <!-- net48 builds to bin\Debug and bin\Release as before, without a net48 folder under them -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net48'">
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <!-- net10 builds to bin\Debug\net10.0-windows and bin\Release\net10.0-windows -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-windows'">
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- CA1416 flags Windows-only calls; the library is Windows-only, and the assembly-level
+         SupportedOSPlatform attribute is not written because AssemblyInfo.cs owns the attributes -->
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|AnyCPU'">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <WarningLevel>4</WarningLevel>
+    <DocumentationFile>bin\Debug\GPAL.PDF.xml</DocumentationFile>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|AnyCPU'">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <WarningLevel>4</WarningLevel>
+    <DocumentationFile>bin\Release\GPAL.PDF.xml</DocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- PDFium, the PDF engine Chrome uses, through Docnet.Core: Docnet is MIT, PDFium BSD-3 -->
+    <PackageReference Include="Docnet.Core" Version="2.6.0" GeneratePathProperty="true" />
+  </ItemGroup>
+
+  <!-- on .NET Framework the program loads the PDFium that matches it, 32-bit or 64-bit, from these folders beside it -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <Content Include="$(PkgDocnet_Core)\runtimes\win-x86\native\pdfium.dll" Link="x86\pdfium.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <Content Include="$(PkgDocnet_Core)\runtimes\win-x64\native\pdfium.dll" Link="x64\pdfium.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\GPAL\GenerallyPositive.csproj">
+      <Project>{BBAD2AB5-F425-4CED-A3B0-34969FC1FEC1}</Project>
+      <Name>GenerallyPositive</Name>
+    </ProjectReference>
+  </ItemGroup>
+</Project>
